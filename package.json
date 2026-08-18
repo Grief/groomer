@@ -1,0 +1,64 @@
+{
+  "name": "groomer",
+  "version": "10.0.0",
+  "description": "Prettier and then eslint over the same files, behind an eslint-shaped CLI",
+  "license": "MIT",
+  "author": "Grief",
+  "type": "module",
+  "main": "./dist/api.cjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/api.cjs",
+      "import": "./dist/index.js"
+    },
+    "./eslint": "./dist/config/eslint.js",
+    "./prettier": "./dist/config/prettier.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "eslint": "./bin/eslint.js",
+    "groomer": "./bin/eslint.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "bunx tsc"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint-plugin-arca": "^0.17.0",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.3.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.6.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.8.3",
+    "typescript-eslint": "^8.65.0"
+  },
+  "peerDependencies": {
+    "typescript": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "keywords": [
+    "eslint",
+    "prettier",
+    "formatter",
+    "lint"
+  ]
+}
