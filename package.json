@@ -1,6 +1,6 @@
 {
   "name": "groomer",
-  "version": "10.0.0",
+  "version": "10.1.0",
   "description": "Prettier and then eslint over the same files, behind an eslint-shaped CLI",
   "license": "MIT",
   "author": "Grief",

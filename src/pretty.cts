@@ -8,7 +8,7 @@ async function pretty(code: string, filePath: string): Promise<string> {
   if (info.ignored || info.inferredParser === null) return code;
 
   const projectConfig = await prettier.resolveConfig(filePath, {editorconfig: true});
-  return prettier.format(code, {...projectConfig ?? prettierOptions, filepath: filePath});
+  return prettier.format(code, {...prettierOptions, ...projectConfig, filepath: filePath});
 }
 
 export = pretty;

@@ -45,13 +45,21 @@ the formatter's output alone, so `--format json` parses.
 
 ## Configuration
 
-Both configurations live in the package and are used unless the project carries
-its own: any `eslint.config.*` in the working directory wins over the shipped
-eslint configuration, any prettier configuration resolved for a file wins over
-the shipped one. `.prettierignore` and `.gitignore` are honoured as prettier's
-CLI honours them.
+Both configurations live in the package. They differ in how a project's own
+configuration meets them: any `eslint.config.*` in the working directory
+**replaces** the shipped eslint configuration, while a prettier configuration
+resolved for a file — including an `.editorconfig` — is **merged over** the
+shipped options, so a project that only wants `proseWrap` keeps the rest.
+`.prettierignore` and `.gitignore` are honoured as prettier's CLI honours them.
 
-To extend rather than replace:
+A `.prettierrc` asking for one option leaves `printWidth`, `singleQuote` and the
+rest as shipped:
+
+```json
+{"overrides": [{"files": "*.md", "options": {"proseWrap": "always"}}]}
+```
+
+To extend the eslint configuration rather than replace it:
 
 ```js
 // eslint.config.js
@@ -60,7 +68,8 @@ import base from 'groomer/eslint';
 export default [...base, {ignores: ['**/public']}];
 ```
 
-`groomer/prettier` exports the prettier options the same way.
+`groomer/prettier` exports the prettier options for a configuration that would
+rather spread them itself.
 
 ## IntelliJ
 
