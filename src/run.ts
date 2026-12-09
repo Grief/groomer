@@ -1,6 +1,7 @@
 import {ESLint, type Linter}                       from 'eslint';
 import {readFile, writeFile}                       from 'node:fs/promises';
 import type {GroomerOptions}                       from './arguments.ts';
+import {canLint, fixFiles, formatFiles}            from './bun.ts';
 import configLookup                                from './config-file.cts';
 import {changedSinceHead, expandPaths, isLintable} from './files.ts';
 import pretty                                      from './pretty.cts';
@@ -81,6 +82,20 @@ async function lintableFiles(eslint: ESLint, files: string[], explicit: Set<stri
   return lintable;
 }
 
+function fixWithBun(options: GroomerOptions, paths: string[], named: boolean, cwd: string): number {
+  const formatStatus = formatFiles(paths, cwd);
+  if (formatStatus !== 0) return formatStatus;
+
+  const lintable = named ? paths : paths.filter(isLintable);
+  if (lintable.length === 0) return 0;
+
+  const reportFlags = ['--format', options.format];
+  if (options.quiet) reportFlags.push('--quiet');
+  if (!options.warnIgnored) reportFlags.push('--no-warn-ignored');
+  if (options.maxWarnings >= 0) reportFlags.push(`--max-warnings=${options.maxWarnings}`);
+  return fixFiles(lintable, cwd, options.config, reportFlags);
+}
+
 export async function runGroomer(options: GroomerOptions): Promise<number> {
   const cwd = process.cwd();
   const named = options.paths.length > 0;
@@ -91,6 +106,8 @@ export async function runGroomer(options: GroomerOptions): Promise<number> {
     console.error(named ? 'groomer: nothing to do, no such files' : 'groomer: nothing to do, no changes since HEAD');
     return 0;
   }
+
+  if (options.fix && canLint()) return fixWithBun(options, named ? options.paths : files, named, cwd);
 
   const configFile = options.config ?? configLookup.findEslintConfig(cwd);
   const builtinConfig: Linter.Config[] | undefined = configFile ? undefined : (await import('./config/eslint.ts')).default;

@@ -43,6 +43,12 @@ Without `--fix`, a file prettier would rewrite is reported as one warning,
 `groomer/prettier`, alongside the eslint messages — the report on stdout stays
 the formatter's output alone, so `--format json` parses.
 
+`--fix` hands the work to `bun fmt` and `bun lint --fix` when the `bun` on the
+`PATH` (or the binary named by `GROOMER_BUN`) has a `lint` command: the same
+configuration, the same result, several times faster. Without such a bun it runs
+prettier and eslint itself. The report without `--fix` and the API an IDE calls
+always run prettier and eslint in-process.
+
 ## Configuration
 
 Both configurations live in the package. They differ in how a project's own
