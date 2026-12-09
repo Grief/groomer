@@ -1,8 +1,10 @@
 const DefaultFormat = 'stylish';
+const WholeProject = '.';
 
 export interface GroomerOptions {
   paths:       string[];
   fix:         boolean;
+  changed:     boolean;
   format:      string;
   warnIgnored: boolean;
   quiet:       boolean;
@@ -30,6 +32,7 @@ const Flags: Record<string, Partial<GroomerOptions>> = {
   '--fix':             {fix: true},
   '--fix-dry-run':     {fix: true},
   '--no-fix':          {fix: false},
+  '--changed':         {changed: true},
   '--warn-ignored':    {warnIgnored: true},
   '--no-warn-ignored': {warnIgnored: false},
   '--quiet':           {quiet: true},
@@ -64,6 +67,7 @@ export function parseArguments(argv: string[]): GroomerOptions {
   const options: GroomerOptions = {
     paths:       [],
     fix:         false,
+    changed:     false,
     format:      DefaultFormat,
     warnIgnored: true,
     quiet:       false,
@@ -91,16 +95,19 @@ export function parseArguments(argv: string[]): GroomerOptions {
     reader.index += 1;
   }
 
+  if (options.paths.length === 0 && !options.changed) options.paths.push(WholeProject);
+
   return options;
 }
 
 export const HelpText = `Usage: groomer [options] [file.ts] [dir] ...
 
 Runs prettier and then eslint, both with groomer's own configuration unless the
-project carries its own. With no paths, works on the files changed since HEAD.
+project carries its own. With no paths, works on the whole project.
 
 Options:
   --fix                  rewrite the files instead of only reporting
+  --changed              with no paths, only the files changed since HEAD, untracked included
   -f, --format <name>    eslint formatter to print the report with (default: ${DefaultFormat})
   -c, --config <path>    eslint configuration file to use
   --no-warn-ignored      drop the warnings about explicitly passed ignored files

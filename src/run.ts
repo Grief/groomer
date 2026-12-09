@@ -107,7 +107,7 @@ export async function runGroomer(options: GroomerOptions): Promise<number> {
     return 0;
   }
 
-  if (options.fix && canLint()) return fixWithBun(options, named ? options.paths : files, named, cwd);
+  if (options.fix && canLint()) return fixWithBun(options, named ? requested : files, named, cwd);
 
   const configFile = options.config ?? configLookup.findEslintConfig(cwd);
   const builtinConfig: Linter.Config[] | undefined = configFile ? undefined : (await import('./config/eslint.ts')).default;

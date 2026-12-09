@@ -8,7 +8,6 @@ eslint restores the canonical aligned form. Running the two by hand in that orde
 is what this replaces — and because the binary is called `eslint`, an IDE that
 only knows how to drive eslint drives the whole pipeline instead.
 
-
 ## Install
 
 ```sh
@@ -29,18 +28,19 @@ that shadows eslint for everything in the project. That version lives on the
 ## Use
 
 ```sh
-groomer                 # files changed since HEAD, report only
+groomer                 # the whole project, report only
 groomer --fix           # the same, rewritten
+groomer --fix --changed # only the files changed since HEAD, untracked included
 groomer --fix src bin   # named paths, directories walked
-groomer --format json . # an eslint-shaped report on stdout
+groomer --format json   # an eslint-shaped report on stdout
 ```
 
-`--fix`, `-f/--format`, `-c/--config`, `--no-warn-ignored`, `--quiet`,
+`--fix`, `--changed`, `-f/--format`, `-c/--config`, `--no-warn-ignored`, `--quiet`,
 `--max-warnings`, `--color/--no-color` behave as eslint's. Exit status is 1 on
 an error (or above `--max-warnings`), 2 on a crash.
 
 Without `--fix`, a file prettier would rewrite is reported as one warning,
-`groomer/prettier`, alongside the eslint messages — the report on stdout stays
+`groomer/format`, alongside the eslint messages — the report on stdout stays
 the formatter's output alone, so `--format json` parses.
 
 `--fix` hands the work to `bun fmt` and `bun lint --fix` when the `bun` on the

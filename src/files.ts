@@ -1,7 +1,7 @@
-import {spawnSync}     from 'node:child_process';
-import {readdir, stat} from 'node:fs/promises';
-import {existsSync}    from 'node:fs';
-import {join, resolve} from 'node:path';
+import {spawnSync}             from 'node:child_process';
+import {readdir, stat}         from 'node:fs/promises';
+import {existsSync, lstatSync} from 'node:fs';
+import {join, resolve}         from 'node:path';
 
 const SkippedDirectories = new Set(['.git', 'node_modules']);
 
@@ -12,6 +12,15 @@ export function changedSinceHead(): string[] {
   const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {encoding: 'utf8'});
   const lines = [tracked.stdout ?? '', untracked.stdout ?? ''].join('\n').split('\n');
   return lines.map(line => line.trim()).filter(line => line.length > 0);
+}
+
+function addUnignored(directory: string, into: string[]): boolean {
+  const args = ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', directory];
+  const listed = spawnSync('git', args, {encoding: 'utf8', maxBuffer: Infinity});
+  if (listed.status !== 0) return false;
+
+  for (const name of listed.stdout.split('\0')) if (name.length > 0 && lstatSync(name, {throwIfNoEntry: false})?.isFile()) into.push(name);
+  return true;
 }
 
 async function collect(directory: string, into: string[]) {
@@ -35,8 +44,9 @@ export async function expandPaths(paths: string[], named: boolean): Promise<Expa
   for (const path of paths) {
     if (!existsSync(path)) continue;
     const entry = await stat(path);
-    if (entry.isDirectory()) await collect(path, files);
-    else {
+    if (entry.isDirectory()) {
+      if (!addUnignored(path, files)) await collect(path, files);
+    } else {
       files.push(path);
       if (named) explicit.add(resolve(path));
     }
