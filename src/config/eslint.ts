@@ -1,7 +1,7 @@
 /* eslint-disable no-magic-numbers */
 import js            from '@eslint/js';
-import arca          from 'eslint-plugin-arca';
 import stylistic     from '@stylistic/eslint-plugin';
+import arca          from 'eslint-plugin-arca';
 import unusedImports from 'eslint-plugin-unused-imports';
 import type {Linter} from 'eslint';
 import globals       from 'globals';
@@ -304,6 +304,12 @@ const config: Linter.Config[] = [
     files: ['**/*.cts', '**/*.cjs'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+  {
+    files: ['**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+    rules: {
+      'no-magic-numbers': 'off',
     },
   },
 ];
